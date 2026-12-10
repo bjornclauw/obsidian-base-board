@@ -63,9 +63,10 @@ There are no tests. The `lint` script is the closest thing to a quality gate —
 
 ### Registered Commands
 
-Only one command is registered in `main.ts`:
+Two commands are registered in `main.ts`:
 
-- **`create-board`** ("Create new board") — opens `CreateBoardModal`, creates a `.base` file with sample tasks, and opens it.
+- **`create-board`** ("Create new board") — opens `CreateBoardModal`, creates a `.base` file with sample tasks (view type `base-board`), and opens it.
+- **`migrate-legacy-boards`** ("Migrate legacy views (type: kanban → base-board)") — scans `.base` files for legacy `type: kanban` views and, on confirmation, rewrites them to `type: base-board`. Needed after the Obsidian 1.14 native-Kanban collision (upstream #62); never rewrite blindly, since `type: kanban` can be a genuine native view.
 
 ## Detailed Documentation
 

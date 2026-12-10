@@ -86,6 +86,17 @@ You can customize the default click behavior (e.g. to always open in a floating 
 
 To configure chip properties, open any board and click the gear icon in the filter bar to open Board Settings. The "Chips & borders" tab lets you select frontmatter fields, assign colors, choose a border-color property, and optionally define an icon override for a chip.
 
+### Migrating boards created before the `base-board` view type
+
+Obsidian 1.14 added a native Bases **Kanban** layout under the `kanban` view type — the same id Base Board used to register under, so the two could not coexist: whichever registered last won, and boards stopped being uniquely addressable. Base Board now registers under its own `base-board` view type. New boards use `type: base-board` automatically.
+
+Boards created by older versions still say `type: kanban` in their `.base` file and will now open as Obsidian's native Kanban. To convert them, run the command **"Base Board: Migrate legacy views (type: kanban → base-board)"** — it lists every `type: kanban` view, pre-selects the ones carrying Base Board settings, and rewrites the ones you confirm to `type: base-board` (leaving genuine native Kanban views alone). Or change the line by hand:
+
+```yaml
+views:
+  - type: base-board # was: kanban
+```
+
 ## Installation
 
 ### From Obsidian Community Plugins

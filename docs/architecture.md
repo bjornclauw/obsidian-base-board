@@ -10,7 +10,7 @@ apps/electron-app/          Standalone Electron app (skeleton)
 
 ### Entry Points
 
-- **`plugins/obsidian-plugin/src/main.ts`** — Plugin class extending `Plugin`. Registers the Kanban view via `registerBasesView()`, handles "Create new board" command, and syncs `.base` file references on folder renames. Only one command is registered: "Create new board".
+- **`plugins/obsidian-plugin/src/main.ts`** — Plugin class extending `Plugin`. Registers the Base Board view via `registerBasesView()` under the plugin-namespaced view type `base-board` (was `kanban` until the Obsidian 1.14 native-Kanban collision — upstream #62), handles the "Create new board" and "Migrate legacy views" commands, and syncs `.base` file references on folder renames.
 - **`plugins/obsidian-plugin/src/kanban-view.ts`** — Extends `BasesView` (the Bases API view class). Acts as the adapter layer: maps Obsidian's `BasesEntry`/`BasesEntryGroup` → board-core's `CardData`/`Column`. Orchestrates all sub-managers, implements the rendering pipeline, and provides `getFileOrder()` — the Obsidian adapter for the `PositionContext` interface used by `src/order.ts`.
 - **`plugins/obsidian-plugin/src/board-settings-modal.ts`** — Multi-page settings modal (Cover images, Chips & borders, Behavior). Opened via the gear icon button rendered in the KanbanView's filter bar. No separate command registration needed.
 
@@ -160,6 +160,7 @@ When a folder is moved/renamed, `handleFolderRename()` debounces (250ms burst wi
 
 ### Key Constants
 
+- `VIEW_TYPE = "base-board"` / `LEGACY_VIEW_TYPE = "kanban"` — serialized Bases view-type id and its pre-rename legacy value (Obsidian 1.14 native-Kanban collision, upstream #62); `src/migrate.ts` rewrites legacy views on user confirmation
 - `NO_VALUE_COLUMN = "(No value)"` — column label for entries missing the groupBy property
 - `ORDER_PROPERTY = "kanban_order"` — frontmatter key for card ordering (re-exported from `src/order.ts`)
 - `REINDEX_THRESHOLD = 1.0` — gap threshold triggering column renormalization (`src/order.ts`)

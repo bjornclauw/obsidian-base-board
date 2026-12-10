@@ -41,6 +41,7 @@ import {
   CONFIG_KEY_CHIP_FIXED_COLORS,
   CONFIG_KEY_CHIP_ICONS,
   CONFIG_KEY_CHIP_STYLERULES,
+  VIEW_TYPE,
 } from "./constants";
 import {
   REINDEX_THRESHOLD,
@@ -58,7 +59,7 @@ import { ColumnRenameTracker } from "./column-rename-tracker";
 // ---------------------------------------------------------------------------
 
 export class KanbanView extends BasesView implements HoverParent {
-  type = "kanban";
+  type = VIEW_TYPE;
   // Required by HoverParent — Obsidian manages the popover lifecycle.
   hoverPopover: HoverPopover | null = null;
   scrollEl: HTMLElement;
