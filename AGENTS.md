@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 1. **`packages/board-core`** — Pure Kanban board logic (types, constants, utilities). Zero Obsidian dependencies. Consumed by both the Obsidian plugin and Electron app.
 2. **`plugins/obsidian-plugin`** — Obsidian Community Plugin that provides a Kanban board view for [Obsidian Bases](https://obsidian.md). Extends `BasesView` to render property-driven columns with drag-and-drop card management. All data changes are written directly to Markdown frontmatter.
-3. **`apps/electron-app`** — Standalone Electron app (work in progress). Will consume `board-core` with a custom data adapter for local markdown files.
+3. **`apps/electron-app`** — Standalone Electron app. Full implementation under `src/` (IPC handlers, markdown file adapter, vanilla-DOM renderer), consuming `board-core` via a `file:` dependency. Built to `dist/` by `esbuild.config.js`; run via `npm run dev` (build + dev runner) or `start-dev.ps1`.
 
 ### Stack
 
@@ -66,7 +66,7 @@ There are no tests. The `lint` script is the closest thing to a quality gate —
 Two commands are registered in `main.ts`:
 
 - **`create-board`** ("Create new board") — opens `CreateBoardModal`, creates a `.base` file with sample tasks (view type `base-board`), and opens it.
-- **`migrate-legacy-boards`** ("Migrate legacy views (type: kanban → base-board)") — scans `.base` files for legacy `type: kanban` views and, on confirmation, rewrites them to `type: base-board`. Needed after the Obsidian 1.14 native-Kanban collision (upstream #62); never rewrite blindly, since `type: kanban` can be a genuine native view.
+- **`migrate-legacy-boards`** ("Migrate legacy views (type: kanban → base-board)") — scans `.base` files for legacy `type: kanban` views and, on confirmation, rewrites them to `type: base-board`. Needed after Obsidian 1.14's native Kanban claimed the `kanban` id; never rewrite blindly, since `type: kanban` can be a genuine native view.
 
 ## Detailed Documentation
 
@@ -74,4 +74,5 @@ For in-depth reference on specific topics, see the `docs/` directory:
 
 - **[Architecture](docs/architecture.md)** — Entry points, types, manager pattern, data flow, card drop logic, chip properties, settings modal, constants.
 - **[Build System](docs/build-system.md)** — Build output per package, CSS organization, adding new packages to the monorepo.
+- **[Electron Debugging](docs/electron-debugging.md)** — Run/debug guide for the Electron app: dev runner, logging, DevTools, and the IPC API surface.
 - **[UI Skill — Obsidian Plugin Modals](docs/ui-skill-obsidian-settings.md)** — Gold-standard patterns for settings modals, card-based config panels, icon pickers, flex layout, drag-and-drop, and CSS architecture. Use as the reference when building any new plugin UI.

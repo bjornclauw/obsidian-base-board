@@ -3,26 +3,29 @@
 ## Prerequisites
 
 ```bash
+cd apps/electron-app
 npm install
 ```
 
-## Development Mode (with hot reload)
+## Development Mode
 
 ```bash
 cd apps/electron-app
-npm run dev:all
+npm run dev        # builds src/ → dist/, then starts the dev runner
 ```
 
 This starts:
-- esbuild dev server on `http://localhost:3000` (renderer)
-- TypeScript compiler in watch mode (main process)
-- Electron app with DevTools auto-opened
+- esbuild dev server on `http://localhost:3000` (renderer, served live)
+- Electron with `NODE_ENV=development`, which loads the renderer from `localhost:3000`
+- DevTools (see Debugging below)
+
+Runner output goes to `logs/electron-dev.log` in the repo root.
 
 ## Production Mode (bundled)
 
 ```bash
 cd apps/electron-app
-npm run build
+node esbuild.config.js   # minified renderer, no sourcemaps
 npx electron dist/main/index.js
 ```
 
@@ -69,31 +72,27 @@ Logs are written to `apps/electron-app/logs/debug.log` and also appear in termin
 
 ### DevTools
 
-DevTools opens automatically in development mode. To force it open in production:
-
-```typescript
-// In src/main/index.ts, add after mainWindow creation:
-mainWindow.webContents.openDevTools();
-```
-
-**Note:** Remove this before production builds.
+DevTools currently opens unconditionally — `src/main/index.ts` carries a temporary
+`mainWindow.webContents.openDevTools()` marked "remove before production".
 
 ## Common Issues
 
 ### esbuild dev server stops immediately
 
-The dev server requires stdin to stay open. Use `npm run dev:all` which manages both processes.
+The dev server requires stdin to stay open. `start-dev.ps1` keeps it running as a
+background job and cleans it up on exit.
 
 ### Preload script not found
 
 Ensure you've built the preload:
 ```bash
-npm run build:preload
+node esbuild.config.js   # bundles src/preload/index.ts → dist/preload/index.js
 ```
 
 ### ERR_CONNECTION_REFUSED on localhost:3000
 
-The esbuild dev server isn't running. Check that `npm run dev:renderer` is active.
+The esbuild dev server isn't running. Start it via `./start-dev.ps1`, or run
+`npx esbuild src/renderer/main.ts --bundle --outfile=dist/renderer/main.js --serve --port=3000` manually.
 
 ## Folder Structure
 

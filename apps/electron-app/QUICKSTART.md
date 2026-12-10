@@ -15,18 +15,25 @@ cd apps/electron-app
 npm install
 ```
 
-## Development Mode
+`npm install` also links `board-core` into `node_modules/@base-board/board-core`
+(declared as a `file:` dependency). If board-core's `dist/` is missing, build it:
+`cd ../../packages/board-core && npm run build`.
 
-Start the development server:
+## Build and Run
+
+Build the app (compiles `src/main` → `dist/main`, bundles preload + renderer → `dist/`):
 
 ```bash
-npm run dev
+node esbuild.config.js
 ```
 
-This will:
-1. Build the main process (`dist/main/`)
-2. Start esbuild dev server for the renderer on `http://localhost:3000`
-3. Launch the Electron app
+Then start the dev loop (esbuild serve on port 3000 + Electron):
+
+```powershell
+./start-dev.ps1
+```
+
+Or run the built app directly: `npx electron dist/main/index.js`.
 
 ## Testing with Example Board
 
@@ -80,7 +87,6 @@ apps/electron-app/
 ### ✅ Security
 - contextIsolation enabled
 - nodeIntegration disabled
-- sandbox enabled
 - IPC via contextBridge only
 
 ## Troubleshooting
@@ -98,7 +104,7 @@ npm run typecheck
 ```
 
 ### CSS not loading
-Make sure you're running `npm run dev` which starts the esbuild dev server on port 3000.
+Re-run `node esbuild.config.js` (or `start-dev.ps1`) to regenerate `dist/renderer/main.css`.
 
 ### App won't launch
 Check that Electron is installed:
@@ -120,7 +126,7 @@ npx electron --version
 
 - [IMPLEMENTATION-PLAN.md](./IMPLEMENTATION-PLAN.md) - Detailed plan with all chunks
 - [STATUS.md](./STATUS.md) - Current implementation status and next steps
-- [README.md](./README.md) - Full architecture and API documentation
+- [README.md](./README.md) - Architecture, data model, and dev flow
 
 ## Support
 

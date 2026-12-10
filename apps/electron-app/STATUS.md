@@ -95,7 +95,7 @@
   - Test on Windows, macOS, Linux
 
 ### Medium Priority
-- [ ] **Folder Rename Sync** - Detect `.base` file path changes and rewrite internal references
+- [x] **Folder Rename Sync** - `file-adapter.ts` rewrites `.base` path references via board-core's `updateBaseFolderReferences`
 - [ ] **WIP Limit Enforcement** - Visual indicators and warnings when limit is reached
 - [ ] **Keyboard Shortcuts** - Add shortcuts for common actions (delete, rename, etc.)
 - [ ] **Dark/Light Theme Support** - Adapt CSS for different themes
@@ -112,19 +112,14 @@
 ```bash
 cd apps/electron-app
 npm install
-npm run dev
+npm run dev              # build src/ → dist/, then esbuild serve + Electron
 ```
 
-This will:
-1. Build the main process with TypeScript
-2. Start esbuild dev server for renderer on port 3000
-3. Launch Electron app loading from `http://localhost:3000`
-
-### Production Build
+### Run the built app
 ```bash
 cd apps/electron-app
 npm run build
-npm start
+npx electron dist/main/index.js
 ```
 
 ### Test with Example Board
@@ -138,7 +133,6 @@ npm start
 ### Security Model
 - **contextIsolation**: Enabled - renderer cannot access Node.js APIs directly
 - **nodeIntegration**: Disabled - no direct access to Electron APIs from renderer
-- **sandbox**: Enabled - additional Chromium sandboxing
 - **IPC via contextBridge**: Only exposed APIs are available to the renderer
 
 ### Data Flow
@@ -207,7 +201,7 @@ apps/electron-app/
 
 1. **Test the current implementation**:
    - Run `npm install` in `apps/electron-app`
-   - Run `npm run dev` to start development server
+   - Run `node esbuild.config.js`, then `./start-dev.ps1`
    - Test with the example board
 
 2. **Complete remaining chunks** (9-12) based on priority
@@ -243,4 +237,4 @@ apps/electron-app/
 - [x] File changes detected and reflected in real-time
 - [x] No Obsidian API dependencies (pure Electron)
 
-The foundation is solid and ready for the remaining feature work!
+The `src/` implementation covers chunks 0–8 plus drag-and-drop, settings, and rename sync. Remaining: production packaging, in-app body editing, and a real icon set.

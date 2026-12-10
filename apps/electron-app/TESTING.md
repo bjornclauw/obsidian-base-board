@@ -35,19 +35,14 @@ This will install:
 added X packages in Ys
 ```
 
-### 3. Start the Development Server
+### 3. Start the app
 
 ```bash
-npm run dev
+npm run dev              # builds src/ → dist/, then starts the dev runner
 ```
 
-This command:
-1. Builds the main process (`dist/main/`)
-2. Starts esbuild dev server for renderer on `http://localhost:3000`
-3. Launches the Electron app automatically
-
 **Expected behavior:**
-- A terminal window shows esbuild watching for changes
+- Logs are written to `logs/electron-dev.log` in the repo root
 - An Electron window opens with the Base Board UI
 - You should see the "Open Folder" button in the header
 
@@ -87,7 +82,7 @@ cd apps/electron-app
 npm install
 ```
 
-### Issue: TypeScript errors during build
+### Issue: TypeScript errors
 
 **Solution:**
 ```bash
@@ -95,12 +90,10 @@ cd apps/electron-app
 npm run typecheck
 ```
 
-Fix any reported errors before running `npm run dev`.
-
 ### Issue: CSS not loading / styles missing
 
 **Solution:**
-Make sure you're running `npm run dev` (not just `npm start`). The dev server serves the renderer from `http://localhost:3000`.
+Re-run `node esbuild.config.js` (or `start-dev.ps1`) to regenerate `dist/renderer/main.css`.
 
 ### Issue: App won't launch
 
@@ -129,24 +122,14 @@ taskkill /PID <PID> /F
 
 ## Production Build Test
 
-To test the production build:
-
 ```bash
-# Build both processes
-npm run build
-
-# Start the app
-npm start
+node esbuild.config.js            # or: npm run build — minified renderer, no sourcemaps
+npx electron dist/main/index.js   # launch the built app
 ```
-
-This will:
-1. Compile TypeScript for main process
-2. Bundle renderer with esbuild (minified)
-3. Launch the app from `dist/` directory
 
 ## Verify File Structure
 
-After running `npm run dev`, you should see:
+After running `node esbuild.config.js`, you should see:
 
 ```
 apps/electron-app/
@@ -203,30 +186,12 @@ If you encounter issues:
 1. Check `STATUS.md` for known limitations
 2. Review `README.md` for architecture details
 3. Check the Obsidian plugin source for reference implementations
-4. Search for similar Electron issues on Stack Overflow
 
 ## Quick Command Reference
 
 ```bash
-# Install dependencies
-npm install
-
-# Start development server
-npm run dev
-
-# Type-check only (no build)
-npm run typecheck
-
-# Build for production
-npm run build
-
-# Start production app
-npm start
-
-# Clean build artifacts
-npm run clean
+npm install                      # install dependencies
+npm run dev                      # build + dev loop (esbuild serve + Electron)
+npm run build                    # production build (src/ → dist/)
+npx electron dist/main/index.js  # run the built app
 ```
-
----
-
-**You're all set!** The Electron app foundation is complete and ready to test. Follow the steps above to get started.

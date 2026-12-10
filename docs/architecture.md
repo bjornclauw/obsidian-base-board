@@ -5,12 +5,12 @@
 ```
 packages/board-core/        Pure types & utilities, builds to dist/
 plugins/obsidian-plugin/    Obsidian plugin (adapter layer on top of board-core)
-apps/electron-app/          Standalone Electron app (skeleton)
+apps/electron-app/          Standalone Electron app (implementation under src/)
 ```
 
 ### Entry Points
 
-- **`plugins/obsidian-plugin/src/main.ts`** — Plugin class extending `Plugin`. Registers the Base Board view via `registerBasesView()` under the plugin-namespaced view type `base-board` (was `kanban` until the Obsidian 1.14 native-Kanban collision — upstream #62), handles the "Create new board" and "Migrate legacy views" commands, and syncs `.base` file references on folder renames.
+- **`plugins/obsidian-plugin/src/main.ts`** — Plugin class extending `Plugin`. Registers the Base Board view via `registerBasesView()` under the plugin-namespaced view type `base-board` (registered as `kanban` until Obsidian 1.14's native Kanban claimed that id), handles the "Create new board" and "Migrate legacy views" commands, and syncs `.base` file references when folders or files are renamed or moved.
 - **`plugins/obsidian-plugin/src/kanban-view.ts`** — Extends `BasesView` (the Bases API view class). Acts as the adapter layer: maps Obsidian's `BasesEntry`/`BasesEntryGroup` → board-core's `CardData`/`Column`. Orchestrates all sub-managers, implements the rendering pipeline, and provides `getFileOrder()` — the Obsidian adapter for the `PositionContext` interface used by `src/order.ts`.
 - **`plugins/obsidian-plugin/src/board-settings-modal.ts`** — Multi-page settings modal (Cover images, Chips & borders, Behavior). Opened via the gear icon button rendered in the KanbanView's filter bar. No separate command registration needed.
 
@@ -106,6 +106,8 @@ All managers accept `CardData` (not `BasesEntry`) and access Obsidian-specific o
 - **`IconPickerModal`** (`src/icon-picker-modal.ts`) — Searchable grid over every icon Obsidian knows about. Each tile rendered with `setIcon()` for pixel-accurate previews. Used when configuring chip icon overrides.
 - **`TagEditModal`** (`src/tag-edit-modal.ts`) — Modal for editing tags on a single file. Opens via right-click on tag pills in the filter bar.
 - **`InputModal` / `WipLimitModal`** (`src/modals.ts`) — Generic input modals for column names, WIP limits, etc.
+- **`CreateBoardModal`** (`src/modals.ts`) — Prompts for board name and folder when running the "Create new board" command.
+- **`CardDetailModal`** (`src/card-detail-modal.ts`) — Floating modal that opens a card's note for editing; used from the card context menu.
 
 ### Layout
 
@@ -146,7 +148,6 @@ Pure positioning logic, separated from Obsidian concerns:
 
 | Export | Purpose |
 |--------|---------|
-| `ORDER_PROPERTY` | Re-export of `"kanban_order"` from `constants.ts` |
 | `REINDEX_THRESHOLD` | Gap threshold (1.0) triggering renormalization |
 | `PositionContext` | Interface: `{ getFileOrder(filePath): number }` — abstracts the Obsidian adapter |
 | `getDropPosition()` | Computes float position for a dropped card given `index`, `orderedPaths`, `allCards`, and a `PositionContext` |
@@ -160,7 +161,7 @@ When a folder or file is renamed/moved, `handlePathRename()` debounces (250ms bu
 
 ### Key Constants
 
-- `VIEW_TYPE = "base-board"` / `LEGACY_VIEW_TYPE = "kanban"` — serialized Bases view-type id and its pre-rename legacy value (Obsidian 1.14 native-Kanban collision, upstream #62); `src/migrate.ts` rewrites legacy views on user confirmation
+- `VIEW_TYPE = "base-board"` / `LEGACY_VIEW_TYPE = "kanban"` — serialized Bases view-type id and its pre-rename legacy value (renamed after Obsidian 1.14's native Kanban claimed the `kanban` id); `src/migrate.ts` rewrites legacy views on user confirmation
 - `NO_VALUE_COLUMN = "(No value)"` — column label for entries missing the groupBy property
 - `ORDER_PROPERTY = "kanban_order"` — frontmatter key for card ordering (re-exported from `src/order.ts`)
 - `REINDEX_THRESHOLD = 1.0` — gap threshold triggering column renormalization (`src/order.ts`)
@@ -177,9 +178,11 @@ When a folder or file is renamed/moved, `handlePathRename()` debounces (250ms bu
   - `CONFIG_KEY_CHIP_COLORS = "chipColors"` — per-property, per-value color overrides
   - `CONFIG_KEY_CHIP_FIXED_COLORS = "chipFixedColors"` — persisted fixed color per chip property (one color applied to all values)
   - `CONFIG_KEY_CHIP_SHOW_LABELS = "chipShowLabels"` — per-property label toggle
+  - `CONFIG_KEY_CHIP_ICON_SHOW_LABELS = "chipIconShowLabels"` — per-property toggle for showing the label in front of the chip icon
   - `CONFIG_KEY_CHIP_ICONS = "chipIcons"` — per-property value→icon mappings
   - `CONFIG_KEY_CHIP_STYLERULES = "chipStyleRules"` — per-property conditional style rules map
   - `CONFIG_KEY_CHIP_PROPERTY_MODES = "chipPropertyModes"` — per-property active mode (fixed/per-value/style-rules)
+  - `CONFIG_KEY_CHIP_NEWLINE_POSITIONS = "chipNewlinePositions"` — line-break positions within the chip property order (paired with `CHIP_NEWLINE_SENTINEL`)
   - `CONFIG_KEY_BORDER_PROPERTY = "borderProperty"` — which field controls card border color
 
 ### Chip Properties Feature
@@ -193,7 +196,7 @@ Custom frontmatter fields can be rendered as colored chips (like tags) on cards:
 - **`IconPickerModal`** (`src/icon-picker-modal.ts`) — Searchable grid of all Obsidian icons. Used when configuring icon overrides for chip properties. Each tile uses `setIcon()` for pixel-accurate previews.
 - **Toolbar Button**: Boards render a persistent `Settings` button (gear icon) in the filter bar to open the multi-page settings modal directly from the board UI
 - **Storage**: All settings persisted in `.base` file via `BasesViewConfig`: `boardCoverProperty`, `boardUseFirstEmbed`, `boardOpenBehavior`, `chipProperties`, `chipColors`, `chipFixedColors`, `chipStyleRules`, `chipShowLabels`, `chipIcons`, `chipPropertyModes`, `borderProperty`. Cover/behavior changes persist immediately on input; chip config and mode selections persist on Save button press.
-- **Order sync**: When chip properties are saved, `KanbanView.syncOrderToBaseFile()` directly modifies the `.base` file YAML to update the view's `order` array with all chip property names prefixed as `note.<property>`. The border property is also included if not already a chip property. This makes chip properties visible in Bases' native search/filter UI. Uses `parseYaml`/`stringifyYaml` from Obsidian API for safe YAML manipulation.
+- **Persistence mechanism**: chip settings are saved through `BasesViewConfig.set()` when the settings modal is submitted — no manual YAML editing. `parseYaml`/`stringifyYaml` are used only by `src/migrate.ts` for the legacy-view migration.
 - **Rendering**: Chips appear between tags and title on cards. Card borders use the configured field's mapped color. The border property is excluded from chip rendering logic to prevent it from appearing as a visible chip. If an icon override is configured, the chip renders the icon instead of the text value using the chip color.
 - **Color resolution** is driven by the per-property mode (`chipPropertyModes`):
   - `fixed` — uses `chipFixedColors` only (one color for all values)

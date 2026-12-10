@@ -1,6 +1,6 @@
 # Base Board - Electron App
 
-A standalone Electron application for the Base Board Kanban system. This app replicates the full functionality of the Obsidian plugin without requiring Obsidian.
+A standalone Electron application for the Base Board Kanban system, running outside Obsidian. The board UI, drag-and-drop, and markdown file I/O are reimplemented on top of `board-core`; Obsidian-specific features (note previews, the native icon library) are not available.
 
 ## Features
 
@@ -19,32 +19,33 @@ A standalone Electron application for the Base Board Kanban system. This app rep
 apps/electron-app/
 ├── src/
 │   ├── main/                    # Main process (Node.js)
-│   │   ├── index.ts            # App lifecycle, window creation
+│   │   ├── index.ts             # App lifecycle, window creation, folder dialog
 │   │   ├── ipc/
-│   │   │   ├── channels.ts     # IPC channel definitions
-│   │   │   └── handlers.ts     # All IPC handlers
-│   │   ├── services/
-│   │   │   ├── file-adapter.ts # fs operations, gray-matter parsing
-│   │   │   └── file-watcher.ts # chokidar file watcher
-│   │   └── utils/
+│   │   │   ├── channels.ts      # IPC channel definitions
+│   │   │   └── handlers.ts      # All IPC handlers
+│   │   └── services/
+│   │       ├── file-adapter.ts  # fs operations, gray-matter parsing, .base I/O
+│   │       └── file-watcher.ts  # chokidar file watcher
 │   ├── preload/
-│   │   └── index.ts            # contextBridge exposure
+│   │   └── index.ts             # contextBridge exposure
 │   └── renderer/
 │       ├── index.html
-│       ├── main.ts             # UI entry point
-│       ├── components/         # Vanilla DOM components
-│       │   ├── kanban-board.ts
-│       │   ├── column.ts
-│       │   └── filter-bar.ts
-│       ├── services/           # Business logic
-│       │   └── board-state.ts  # In-memory board model
-│       └── styles/             # CSS (replicate Obsidian plugin)
-│           └── main.css
+│       ├── main.ts              # UI entry point
+│       ├── components/          # Board, column, card, filter bar, and the
+│       │                        # settings / chip-config / icon-picker / tag-edit modals
+│       ├── services/
+│       │   ├── board-state.ts   # In-memory board model
+│       │   └── drag-drop.ts     # Drag-and-drop engine
+│       ├── utils/               # colors.ts, logger.ts
+│       ├── styles/main.css
+│       └── types.d.ts
+├── example-board/               # Sample board for testing
+├── esbuild.config.js            # Builds src/ → dist/ (the real app)
+├── esbuild.config.mjs           # Builds the placeholder scaffold below
+├── start-dev.ps1                # Dev runner: esbuild serve + Electron
+├── main.ts + renderer/          # Unused placeholder scaffold (early scaffold, superseded by src/)
 ├── package.json
-├── tsconfig.json
-├── tsconfig.main.json
-├── tsconfig.renderer.json
-└── esbuild.config.js
+└── tsconfig*.json
 ```
 
 ## Data Model
@@ -97,49 +98,46 @@ Some task description.
 ### Prerequisites
 - Node.js 18+
 - npm
+- `board-core` is consumed through a `file:` dependency (`node_modules/@base-board/board-core`);
+  `npm install` in this directory sets it up automatically. If board-core's `dist/` is
+  missing, build it first: `cd ../../packages/board-core && npm run build`.
 
 ### Installation
 
 ```bash
-# Install dependencies
-npm install
-
-# Build board-core first (dependency)
-cd packages/board-core
-npm run build
-cd ../..
-
-# Install electron-app dependencies
 cd apps/electron-app
 npm install
 ```
 
-### Development Mode
+### Build
 
 ```bash
-# Start development server (main + renderer)
-npm run dev
-
-# Or start separately:
-npm run dev:main    # Watch mode for main process
-npm run dev:renderer  # esbuild serve for renderer
+node esbuild.config.js
+# Compiles src/main → dist/main (tsc), bundles preload and renderer → dist/ (esbuild)
 ```
 
-### Production Build
+### Run
 
 ```bash
-# Build both processes
-npm run build
-
-# Start the app
-npm start
+npm run dev                      # Build, then dev loop: esbuild serve on :3000 + Electron
+# Or without the dev server:
+npx electron dist/main/index.js  # Loads dist/renderer/index.html
 ```
+
+`npm run dev` builds first, so `dist/` is always fresh. Running `./start-dev.ps1`
+directly requires a prior build. Dev logs go to the repo-root `logs/` directory.
+
+### Note on the npm scripts
+
+`build`, `dev`, and `typecheck` all operate on the `src/` stack: `build` runs
+`esbuild.config.js`, `dev` builds then starts `start-dev.ps1`, `typecheck` runs
+`tsc -noEmit` (clean). The root-level `main.ts` / `renderer/` scaffold and
+`esbuild.config.mjs` are unused leftovers from the initial scaffold.
 
 ## Security
 
 - **contextIsolation**: Enabled - renderer cannot access Node.js APIs directly
 - **nodeIntegration**: Disabled - no direct access to Electron APIs from renderer
-- **sandbox**: Enabled - additional Chromium sandboxing
 - **IPC via contextBridge**: Only exposed APIs are available to the renderer
 
 ## File I/O Pattern
@@ -154,15 +152,11 @@ All file operations happen in the main process and are exposed to the renderer v
 6. Write to disk → Main process updates frontmatter, writes file
 7. External edit detected → chokidar fires event, main process re-reads and broadcasts to renderer
 
-## Next Steps
+## Remaining work
 
-- [ ] Implement full drag-and-drop with ghost cards
-- [ ] Add card detail modal (open note in split/new tab)
-- [ ] Build settings modal (multi-tab: Cover/Chips/Behavior)
-- [ ] Implement icon picker (bundled icon set)
-- [ ] Add folder rename sync (rewrite `.base` paths)
-- [ ] Bundle icon set for Electron (no Obsidian API)
-- [ ] Add production packaging with electron-builder
+- [ ] Card detail modal (edit the note body in-app)
+- [ ] Real icon set for the icon picker (currently placeholder SVGs)
+- [ ] Production packaging with electron-builder
 
 ## Troubleshooting
 
@@ -173,7 +167,7 @@ Make sure you've run `npm install` in the `apps/electron-app` directory.
 Run `npm run typecheck` to see all type errors without compiling.
 
 ### CSS not loading
-Check that the `styles/main.css` file is being served correctly. In development, it should be loaded from the source directory.
+Re-run `node esbuild.config.js` (or `start-dev.ps1`) so `dist/renderer/main.css` is regenerated from `src/renderer/styles/main.css`.
 
 ## License
 

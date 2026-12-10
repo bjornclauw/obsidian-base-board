@@ -1,5 +1,7 @@
 # Electron App Implementation Plan
 
+> Historical plan from the initial build-out. See STATUS.md for what was actually built and README.md for the current structure.
+
 ## Architecture Overview
 
 ```
