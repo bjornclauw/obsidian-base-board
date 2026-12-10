@@ -19,14 +19,14 @@ export interface DragState {
 export class DragAndDrop {
   private boardState: BoardState;
   private container: HTMLElement;
-  private onCardMoved?: (cardId: string, oldColumnId: string, newColumnId: string) => void;
+  private onCardMoved?: (cardId: string, oldColumnId: string, newColumnId: string) => Promise<void>;
   private onDragComplete?: () => void;
   private dragState: DragState | null = null;
   private ghostCards: HTMLElement[] = [];
   private autoScrollTimer: number | null = null;
   private scrollSpeed: { x: number; y: number } = { x: 0, y: 0 };
 
-  constructor(container: HTMLElement, boardState: BoardState, onCardMoved?: (cardId: string, oldColumnId: string, newColumnId: string) => void, onDragComplete?: () => void) {
+  constructor(container: HTMLElement, boardState: BoardState, onCardMoved?: (cardId: string, oldColumnId: string, newColumnId: string) => Promise<void>, onDragComplete?: () => void) {
     this.container = container;
     this.boardState = boardState;
     this.onCardMoved = onCardMoved;
@@ -266,7 +266,7 @@ export class DragAndDrop {
     }
   }
 
-  private updateDropIndicators(cards: HTMLElement[], dropIndex: number, position: 'before' | 'after'): void {
+  private updateDropIndicators(cards: HTMLElement[], dropIndex: number, position: 'before' | 'after' | 'none'): void {
     // Remove all indicators first
     cards.forEach(card => {
       card.classList.remove('base-board-card--drop-before', 'base-board-card--drop-after');

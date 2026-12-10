@@ -19,6 +19,9 @@ export class TagEditModal extends Modal {
     });
     this.tags = [...tags];
     this.onTagsChanged = onTagsChanged;
+  }
+
+  onOpen(): void {
     this.init();
   }
 

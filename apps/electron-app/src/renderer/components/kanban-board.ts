@@ -55,7 +55,7 @@ export class KanbanBoard {
     this.baseFilePath = basePath;
     
     // Initialize drag-and-drop after board is rendered
-    const boardEl = this.container.querySelector('.base-board-board');
+    const boardEl = this.container.querySelector<HTMLElement>('.base-board-board');
     if (boardEl) {
       this.dragAndDrop = new DragAndDrop(
         boardEl, 
@@ -216,7 +216,7 @@ export class KanbanBoard {
     
     // Reinitialize drag-and-drop after re-render
     if (this.baseFilePath) {
-      const boardEl = this.container.querySelector('.base-board-board');
+      const boardEl = this.container.querySelector<HTMLElement>('.base-board-board');
       if (boardEl) {
         this.dragAndDrop = new DragAndDrop(
           boardEl, 

@@ -123,7 +123,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const tasksDir = getTasksDir(baseFilePath);
       
       // Get the column name for status field
-      const column = boardState.columns.find(c => c.id === columnId);
+      const column = boardState.columns.find((c: any) => c.id === columnId);
       if (!column) {
         alert('Column not found');
         return;

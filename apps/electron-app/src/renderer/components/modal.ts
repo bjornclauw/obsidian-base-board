@@ -84,11 +84,11 @@ export abstract class Modal {
   }
 
   onClose(): void {
-    this.contentEl.empty?.();
+    this.contentEl.replaceChildren();
   }
 
   getHeader(): HTMLElement {
-    let header = this.contentEl.querySelector('.base-board-modal__header');
+    let header = this.contentEl.querySelector<HTMLElement>('.base-board-modal__header');
     if (!header) {
       header = document.createElement('div');
       header.className = 'base-board-modal__header';
@@ -105,7 +105,7 @@ export abstract class Modal {
   }
 
   getBody(): HTMLElement {
-    let body = this.contentEl.querySelector('.base-board-modal__body');
+    let body = this.contentEl.querySelector<HTMLElement>('.base-board-modal__body');
     if (!body) {
       body = document.createElement('div');
       body.className = 'base-board-modal__body';
@@ -116,7 +116,7 @@ export abstract class Modal {
   }
 
   getFooter(): HTMLElement {
-    let footer = this.contentEl.querySelector('.base-board-modal__footer');
+    let footer = this.contentEl.querySelector<HTMLElement>('.base-board-modal__footer');
     if (!footer) {
       footer = document.createElement('div');
       footer.className = 'base-board-modal__footer';

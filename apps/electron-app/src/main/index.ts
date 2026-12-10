@@ -94,8 +94,10 @@ function createWindow(): void {
     }
   }
   
-  // TEMP: Force DevTools open for debugging (remove before production)
-  mainWindow.webContents.openDevTools();
+  // Open DevTools in development mode only
+  if (process.env.NODE_ENV === 'development') {
+    mainWindow.webContents.openDevTools();
+  }
 
   mainWindow.on('closed', () => {
     mainWindow = null;

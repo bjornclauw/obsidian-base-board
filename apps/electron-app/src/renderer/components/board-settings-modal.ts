@@ -4,7 +4,7 @@
  */
 
 import { Modal } from './modal';
-import { ChipConfigPanel } from './chip-config-panel';
+import { ChipConfigPanel, type ChipPropertyConfig } from './chip-config-panel';
 import { ColumnConfig } from '../services/board-state';
 
 export interface BoardSettings {
@@ -13,15 +13,6 @@ export interface BoardSettings {
   firstEmbed: boolean;
   chipProperties: ChipPropertyConfig[];
   openBehavior: 'split' | 'new-tab' | 'inline';
-}
-
-export interface ChipPropertyConfig {
-  property: string;
-  displayName?: string;
-  enabled?: boolean;
-  style: 'pill' | 'tag' | 'none';
-  colorMap: Record<string, string>;
-  fixedColor?: string;
 }
 
 export class BoardSettingsModal extends Modal {
@@ -38,6 +29,9 @@ export class BoardSettingsModal extends Modal {
     });
     this.settings = settings;
     this.columns = columns;
+  }
+
+  onOpen(): void {
     this.initTabs();
   }
 
@@ -184,18 +178,6 @@ export class BoardSettingsModal extends Modal {
     behaviorGroup.appendChild(behaviorSelect);
 
     container.appendChild(behaviorGroup);
-  }
-
-  private createSettingGroup(title: string): HTMLElement {
-    const group = document.createElement('div');
-    group.className = 'base-board-settings__group';
-
-    const groupTitle = document.createElement('h3');
-    groupTitle.className = 'base-board-settings__group-title';
-    groupTitle.textContent = title;
-    group.appendChild(groupTitle);
-
-    return group;
   }
 
   /**

@@ -27,6 +27,9 @@ export class IconPickerModal extends Modal {
       closable: true,
     });
     this.onIconSelected = onIconSelected;
+  }
+
+  onOpen(): void {
     this.init();
   }
 
