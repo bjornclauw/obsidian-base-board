@@ -18,10 +18,9 @@ import { runLegacyViewMigration } from "./migrate";
 
 export default class BaseBoardPlugin extends Plugin {
   /** Folder rename mappings collected during one rename burst, pending flush. */
-  private pendingFolderRenames: Array<{ oldPath: string; newPath: string }> =
-    [];
-  /** Debounce timer that flushes pendingFolderRenames once the burst settles. */
-  private folderRenameFlushTimer: number | null = null;
+  private pendingPathRenames: Array<{ oldPath: string; newPath: string }> = [];
+  /** Debounce timer that flushes pendingPathRenames once the burst settles. */
+  private pathRenameFlushTimer: number | null = null;
 
   async onload() {
     // -- Styles are auto-loaded by Obsidian from the plugin root:
@@ -68,52 +67,56 @@ export default class BaseBoardPlugin extends Plugin {
     // -- Keep board filters in sync when their folder is renamed/moved --------
     this.registerEvent(
       this.app.vault.on("rename", (file, oldPath) => {
-        this.handleFolderRename(file, oldPath);
+        this.handlePathRename(file, oldPath);
       }),
     );
   }
 
   onunload() {
-    if (this.folderRenameFlushTimer !== null) {
-      window.clearTimeout(this.folderRenameFlushTimer);
+    if (this.pathRenameFlushTimer !== null) {
+      window.clearTimeout(this.pathRenameFlushTimer);
     }
   }
 
   // -- Folder rename sync -----------------------------------------------------
 
   /**
-   * When a folder is renamed or moved, rewrite any .base board filter that
-   * pointed at the old path so the board keeps working without a manual edit.
+   * When a folder or file is renamed/moved, rewrite any .base reference that
+   * pointed at the old path so boards keep working without a manual edit.
    *
    * To avoid race condition, burst of renaming events are collected, and once
    * a timeout is reached we flush and modify the path mappings in .base
    */
-  private handleFolderRename(file: TAbstractFile, oldPath: string): void {
+  private handlePathRename(file: TAbstractFile, oldPath: string): void {
     const timeOut = 250;
 
-    // Only folder moves change the folder a filter targets; ignore file renames.
-    if (!(file instanceof TFolder)) return;
+    // Folder moves change which folder a filter targets; file renames/moves
+    // can change paths referenced by file-level filters (linksTo,
+    // path.startsWith). folder-rename.ts only rewrites quoted path arguments
+    // that match exactly or as a descendant segment, so unrelated content is
+    // left alone.
+    if (!(file instanceof TFolder || file instanceof TFile)) return;
 
     const newPath = file.path;
     if (newPath === oldPath) return;
 
-    this.pendingFolderRenames.push({ oldPath, newPath });
+    this.pendingPathRenames.push({ oldPath, newPath });
 
     // Debounce: reset the timer on every event so the flush runs only after
     // the rename burst has settled and Obsidian has finished moving files.
-    if (this.folderRenameFlushTimer !== null) {
-      window.clearTimeout(this.folderRenameFlushTimer);
+    if (this.pathRenameFlushTimer !== null) {
+      window.clearTimeout(this.pathRenameFlushTimer);
     }
-    this.folderRenameFlushTimer = window.setTimeout(() => {
-      this.folderRenameFlushTimer = null;
-      void this.flushFolderRenames();
+    this.pathRenameFlushTimer = window.setTimeout(() => {
+      this.pathRenameFlushTimer = null;
+      void this.flushPathRenames();
     }, timeOut);
   }
 
-  /** Apply all pending folder-rename mappings to every .base file. */
-  private async flushFolderRenames(): Promise<void> {
-    const renames = this.pendingFolderRenames;
-    this.pendingFolderRenames = [];
+  /** Apply all pending path-rename mappings to every .base file. */
+  private async flushPathRenames(): Promise<void> {
+    const renames = this.pendingPathRenames;
+    this.pendingPathRenames = [];
     if (renames.length === 0) return;
 
     const baseFiles = this.app.vault
@@ -149,7 +152,8 @@ export default class BaseBoardPlugin extends Plugin {
     const { name, folder, groupBy } = config;
     const vault = this.app.vault;
 
-    // Sanitize folder path
+    // Sanitize folder path. Note: "/" is kept here — unlike sanitizeFilename(),
+    // it separates path segments; stripping it would flatten the folder.
     const safeFolder = folder.replace(/[\\:*?"<>|]/g, "");
     const tasksFolder = `${safeFolder}/Tasks`;
 

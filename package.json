@@ -14,12 +14,9 @@
     "lint:core": "cd packages/board-core && npm run typecheck",
     "lint:plugin": "cd plugins/obsidian-plugin && npm run lint",
     "format": "prettier --write \"packages/*/src/**/*.ts\" \"plugins/*/src/**/*.ts\"",
-    "clean": "rm -rf packages/board-core/dist plugins/obsidian-plugin/main.js apps/electron-app/main.js apps/electron-app/renderer/main.js"
+    "clean": "node -e \"['packages/board-core/dist','plugins/obsidian-plugin/main.js','apps/electron-app/main.js','apps/electron-app/renderer/main.js'].forEach(p=>require('fs').rmSync(p,{recursive:true,force:true}))\""
   },
   "devDependencies": {
     "prettier": "3.8.4"
-  },
-  "dependencies": {
-    "ripgrep": "^0.3.1"
   }
 }

@@ -156,7 +156,7 @@ Pure positioning logic, separated from Obsidian concerns:
 
 ### Folder Rename Sync
 
-When a folder is moved/renamed, `handleFolderRename()` debounces (250ms burst window) and then rewrites path references in all `.base` files via regex matching in `folder-rename.ts`. This keeps board filters functional after vault restructuring.
+When a folder or file is renamed/moved, `handlePathRename()` debounces (250ms burst window) and then rewrites quoted path references in all `.base` files via `folder-rename.ts` in board-core (exact or descendant-segment matches only). This keeps board filters functional after vault restructuring.
 
 ### Key Constants
 
@@ -165,7 +165,7 @@ When a folder is moved/renamed, `handleFolderRename()` debounces (250ms burst wi
 - `ORDER_PROPERTY = "kanban_order"` — frontmatter key for card ordering (re-exported from `src/order.ts`)
 - `REINDEX_THRESHOLD = 1.0` — gap threshold triggering column renormalization (`src/order.ts`)
 - `UNSAFE_FILENAME_CHARS` / `sanitizeFilename()` — regex + helper for stripping invalid file name characters
-- Config keys are all defined in `packages/board-core/src/constants.ts` (`CONFIG_KEY_*`)
+- Config keys are all defined in `packages/board-core/src/constants.ts` (`CONFIG_KEY_*`); the plugin's `src/constants.ts` re-exports them (single source of truth) and adds plugin-only `VIEW_TYPE` / `LEGACY_VIEW_TYPE` / `BASE_BOARD_CONFIG_KEYS`
   - `CONFIG_KEY_COLUMNS = "boardColumns"` — persisted column order
   - `CONFIG_KEY_TAG_COLORS = "tagColors"` — custom tag color overrides (tag → hex)
   - `CONFIG_KEY_COLUMN_COLORS = "columnColors"` — per-column accent colors

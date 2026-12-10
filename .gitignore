@@ -11,3 +11,6 @@ main.js
 .idea/
 *.swp
 *.swo
+
+# Dev logs (Electron dev runner writes here)
+logs/

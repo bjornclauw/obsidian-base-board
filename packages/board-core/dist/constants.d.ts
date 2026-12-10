@@ -8,9 +8,11 @@ export declare const CONFIG_KEY_COLUMNS = "boardColumns";
 export declare const CONFIG_KEY_TAG_COLORS = "tagColors";
 /** Key used by BasesViewConfig.set/get to persist card open behavior in the .base file. */
 export declare const CONFIG_KEY_BOARD_OPEN_BEHAVIOR = "boardOpenBehavior";
+/** Key used by BasesViewConfig.set/get to persist frontmatter field for card title. */
+export declare const CONFIG_KEY_CARD_TITLE_PROPERTY = "cardTitleProperty";
 /** Key used by BasesViewConfig.set/get to persist column colors in the .base file. */
 export declare const CONFIG_KEY_COLUMN_COLORS = "columnColors";
-/** Key used by BasesViewConfig.set/get to persist per-column WIP limits. */
+/** Key used by BasesViewConfig.set/get to persist per-column WIP limits in the .base file. */
 export declare const CONFIG_KEY_WIP_LIMITS = "wipLimits";
 /** Key used by BasesViewConfig.set/get to persist the frontmatter cover property name in the .base file. */
 export declare const CONFIG_KEY_BOARD_COVER_PROPERTY = "boardCoverProperty";
@@ -22,14 +24,24 @@ export declare const CONFIG_KEY_CHIP_PROPERTIES = "chipProperties";
 export declare const CONFIG_KEY_CHIP_COLORS = "chipColors";
 /** Key used by BasesViewConfig.set/get to persist one fixed color per chip property. */
 export declare const CONFIG_KEY_CHIP_FIXED_COLORS = "chipFixedColors";
-/** Key used by BasesViewConfig.set/get to persist per-property "show label" toggles. */
+/** Key used by BasesViewConfig.set/get to persist per-property "show label in front of value" toggles. */
 export declare const CONFIG_KEY_CHIP_SHOW_LABELS = "chipShowLabels";
+/** Key used by BasesViewConfig.set/get to persist per-property "show label in front of icon" toggles. */
+export declare const CONFIG_KEY_CHIP_ICON_SHOW_LABELS = "chipIconShowLabels";
 /** Key used by BasesViewConfig.set/get to persist per-property value→icon mappings. */
 export declare const CONFIG_KEY_CHIP_ICONS = "chipIcons";
 /** Key used by BasesViewConfig.set/get to persist per-property conditional style rules. */
 export declare const CONFIG_KEY_CHIP_STYLERULES = "chipStyleRules";
 /** Key used by BasesViewConfig.set/get to persist which property controls card border color. */
 export declare const CONFIG_KEY_BORDER_PROPERTY = "borderProperty";
+/** Key used by BasesViewConfig.set/get to persist per-property chip color mode. */
+export declare const CONFIG_KEY_CHIP_PROPERTY_MODES = "chipPropertyModes";
+/** Default color used for chip icons when no explicit color is mapped. */
+export declare const DEFAULT_CHIP_COLOR = "#808080";
+/** Sentinel value in the chip property order array to insert a line break on the card. */
+export declare const CHIP_NEWLINE_SENTINEL = "__newline__";
+/** Key used by BasesViewConfig.set/get to persist newline positions in chip property order. */
+export declare const CONFIG_KEY_CHIP_NEWLINE_POSITIONS = "chipNewlinePositions";
 /**
  * Regex matching characters that are invalid in file/folder names.
  * Used when sanitizing user input before creating vault items.

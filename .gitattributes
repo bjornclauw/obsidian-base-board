@@ -1,0 +1,4 @@
+# Normalize line endings: the repo stores LF and checkouts stay LF even when
+# core.autocrlf=true (Windows). CRLF worktree files failed prettier's LF rule
+# and broke `npm run lint` repo-wide.
+* text=auto eol=lf
